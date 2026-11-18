@@ -123,8 +123,8 @@ export const uiModalMethods = {
     closeModal(modal, { restoreFocus = true, reason = 'close' } = {}) {
         if (!modal) return false;
 
-        const index = [...this._modalStack].reverse().findIndex((item) => item.modal === modal);
-        const realIndex = index < 0 ? -1 : this._modalStack.length - 1 - index;
+        const index = this._modalStack.findLastIndex((item) => item.modal === modal);
+        const realIndex = index;
         const state = realIndex >= 0 ? this._modalStack.splice(realIndex, 1)[0] : null;
 
         modal.classList.remove('active');

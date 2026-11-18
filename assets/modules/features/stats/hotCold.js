@@ -5,7 +5,7 @@ export const statsHotColdMethods = {
     renderHotCold(analytics) {
         const container = $('#hotColdContainer');
         if (!container) return;
-        container.innerHTML = '';
+        container.replaceChildren();
         const hot = analytics.hot || [];
         const cold = analytics.cold || [];
 

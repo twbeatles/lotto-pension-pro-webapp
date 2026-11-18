@@ -93,7 +93,7 @@ function runUnexpectedStaticHoleClassificationRegression() {
 
         localUpdates: [],
 
-        mergedItems: [...staticItems].sort((a, b) => b.draw_no - a.draw_no),
+        mergedItems: staticItems.toSorted((a, b) => b.draw_no - a.draw_no),
 
         staticError: null
     });
@@ -135,7 +135,7 @@ function runExpectedMissingDrawAllowanceRegression() {
 
         localUpdates: [],
 
-        mergedItems: [...staticItems].sort((a, b) => b.draw_no - a.draw_no),
+        mergedItems: staticItems.toSorted((a, b) => b.draw_no - a.draw_no),
 
         staticError: null
     });

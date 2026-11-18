@@ -11,7 +11,7 @@ export const aiRenderingResultsMethods = {
         const notice = $('#aiResultTempNotice');
         if (notice) notice.hidden = !results.length;
 
-        out.innerHTML = '';
+        out.replaceChildren();
         upsertReproductionCodeBar({
             host: out,
             barId: 'aiReproductionCode',

@@ -5,12 +5,12 @@ export const backtestRenderingChartMethods = {
         const container = $('#btMiniCharts');
         if (!container) return;
         if (!summary && !comparisons.length) {
-            container.innerHTML = '';
+            container.replaceChildren();
             return;
         }
 
         const comparisonSource = comparisons.length
-            ? [...comparisons].sort((a, b) => Number(b.roi || 0) - Number(a.roi || 0))[0]
+            ? comparisons.toSorted((a, b) => Number(b.roi || 0) - Number(a.roi || 0))[0]
             : null;
 
         const hitCount = summary?.counts

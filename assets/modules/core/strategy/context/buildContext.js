@@ -6,7 +6,7 @@ export const strategyContextMethods = {
         const inputData = Array.isArray(sourceData) ? sourceData : [];
         const data = options.sourceDataSorted
             ? inputData
-            : [...inputData].sort((a, b) => Number(a.draw_no) - Number(b.draw_no));
+            : inputData.toSorted((a, b) => Number(a.draw_no) - Number(b.draw_no));
         const totalDraws = data.length;
         const normalizedLookback = Math.max(1, Math.floor(Number(lookbackWindow) || 20));
         const recent = data.slice(-normalizedLookback);

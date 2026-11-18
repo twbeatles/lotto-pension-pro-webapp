@@ -19,17 +19,13 @@ const PENSION_PATH = resolve('data/pension720_stats.json');
 const FETCH_TIMEOUT_MS = 8000;
 
 async function fetchWithTimeout(url, options = {}) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), options.timeoutMs || FETCH_TIMEOUT_MS);
-    try {
-        const response = await fetch(url, {
-            ...options,
-            signal: controller.signal
-        });
-        return response;
-    } finally {
-        clearTimeout(timeout);
-    }
+    const { timeoutMs = FETCH_TIMEOUT_MS, signal: externalSignal, ...fetchOptions } = options;
+    const timeoutSignal = AbortSignal.timeout(timeoutMs);
+    const signal = externalSignal ? AbortSignal.any([externalSignal, timeoutSignal]) : timeoutSignal;
+    return await fetch(url, {
+        ...fetchOptions,
+        signal
+    });
 }
 
 async function runNodeScript(scriptPath, args = []) {

@@ -42,9 +42,9 @@ export const backtestEventMethods = {
         if (sum) sum.innerHTML = '<li>실행 대기 중...</li>';
 
         const tbody = $('#btResultTable tbody');
-        if (tbody) tbody.innerHTML = '';
+        if (tbody) tbody.replaceChildren();
         const compareTbody = $('#btCompareTable tbody');
-        if (compareTbody) compareTbody.innerHTML = '';
+        if (compareTbody) compareTbody.replaceChildren();
         const winner = $('#btWinnerBadge');
         if (winner) winner.textContent = '-';
         this.setProgressStatus('', { persist: false });
@@ -57,7 +57,7 @@ export const backtestEventMethods = {
         const notice = $('#btPayoutNotice');
         if (notice) notice.textContent = '';
         const charts = $('#btMiniCharts');
-        if (charts) charts.innerHTML = '';
+        if (charts) charts.replaceChildren();
         if (clearPersisted) {
             this.clearPersistedResults();
         }

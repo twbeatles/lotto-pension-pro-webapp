@@ -18,7 +18,7 @@ export const statsChartMethods = {
     renderOddEvenPie(data) {
         const el = $('#chartOddEven');
         if (!el) return;
-        el.innerHTML = '';
+        el.replaceChildren();
 
         // data[0] = Even, data[1] = Odd
         const total = data[0] + data[1];

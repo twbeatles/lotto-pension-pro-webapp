@@ -10,7 +10,7 @@ export const aiFormStrategyMethods = {
         const previous = select.value || 'ensemble';
         const includeExperimental = Boolean($('#aiShowExperimental')?.checked);
         const strategies = listStrategies({ includeExperimental, scope: 'ai' });
-        select.innerHTML = '';
+        select.replaceChildren();
 
         strategies.forEach((item) => {
             const option = document.createElement('option');

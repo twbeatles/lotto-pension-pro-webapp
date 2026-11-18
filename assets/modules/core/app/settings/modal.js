@@ -9,8 +9,14 @@ export const appSettingsModalMethods = {
         $('#openSettingsBtn')?.addEventListener('click', open);
         $('#mobileOpenSettingsBtn')?.addEventListener('click', open);
         $('#closeSettingsBtn')?.addEventListener('click', close);
-        $('#settingsModal')?.addEventListener('click', (e) => {
-            if (e.target === e.currentTarget) close();
+        const settingsModal = $('#settingsModal');
+        let backdropPress = false;
+        settingsModal?.addEventListener('pointerdown', (e) => {
+            backdropPress = e.target === settingsModal;
+        });
+        settingsModal?.addEventListener('click', (e) => {
+            if (e.target === settingsModal && backdropPress) close();
+            backdropPress = false;
         });
 
         $$('[data-theme-choice]').forEach((button) => {

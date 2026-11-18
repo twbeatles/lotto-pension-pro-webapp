@@ -14,7 +14,7 @@ export function summarizeSeries(series = []) {
         return { mean: 0, median: 0, std: 1, min: 0, max: 0 };
     }
 
-    const sorted = [...series].sort((a, b) => a - b);
+    const sorted = series.toSorted((a, b) => a - b);
     const mean = sorted.reduce((acc, value) => acc + value, 0) / sorted.length;
     const median =
         sorted.length % 2 === 0

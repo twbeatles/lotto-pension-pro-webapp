@@ -45,9 +45,9 @@ export const backtestRenderingSummaryMethods = {
         }
         const tbody = $('#btCompareTable tbody');
         if (!tbody) return;
-        tbody.innerHTML = '';
+        tbody.replaceChildren();
 
-        const sorted = [...comparisons].sort((a, b) => Number(b.roi || 0) - Number(a.roi || 0));
+        const sorted = comparisons.toSorted((a, b) => Number(b.roi || 0) - Number(a.roi || 0));
         sorted.forEach((row, idx) => {
             const tr = document.createElement('tr');
             tr.innerHTML = `

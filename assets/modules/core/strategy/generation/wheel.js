@@ -11,7 +11,7 @@ export const strategyGenerationWheelMethods = {
         const candidates = [];
         const excludeSet = new Set(exclude || []);
         const available = Array.from({ length: 45 }, (_, idx) => idx + 1).filter((n) => !excludeSet.has(n));
-        const sortedByWeight = [...available].sort((a, b) => (weights[b] || 1) - (weights[a] || 1));
+        const sortedByWeight = available.toSorted((a, b) => (weights[b] || 1) - (weights[a] || 1));
         for (const n of sortedByWeight) {
             if (!candidates.includes(n)) candidates.push(n);
             if (candidates.length >= poolSize) break;

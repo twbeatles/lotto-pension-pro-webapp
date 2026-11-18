@@ -67,7 +67,7 @@ export const generatorActionGenerateMethods = {
 
             const listEl = $('#genResultList');
             listEl?.setAttribute('aria-busy', 'true');
-            listEl.innerHTML = '';
+            listEl?.replaceChildren();
             this.data.setGeneratedEntries([]);
             this.engine = new StrategyEngine(this.data.state.winningStats);
 

@@ -5,7 +5,7 @@ export const statsPairsMethods = {
     renderPairs(analytics) {
         const container = $('#pairContainer');
         if (!container) return;
-        container.innerHTML = '';
+        container.replaceChildren();
         const sorted = analytics.topPairs || [];
 
         sorted.forEach(({ pair, count }) => {

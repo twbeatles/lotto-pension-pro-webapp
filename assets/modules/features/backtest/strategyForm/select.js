@@ -11,7 +11,7 @@ export const backtestStrategyFormSelectMethods = {
         const current = select.value || 'random';
         const includeExperimental = Boolean($('#btShowExperimental')?.checked);
         const strategies = listStrategies({ includeExperimental, scope: 'backtest' });
-        select.innerHTML = '';
+        select.replaceChildren();
 
         strategies.forEach((item) => {
             const opt = document.createElement('option');
@@ -40,7 +40,7 @@ export const backtestStrategyFormSelectMethods = {
         else if ([...select.options].some((x) => x.value === resolved)) select.value = resolved;
 
         if (compareList) {
-            compareList.innerHTML = '';
+            compareList.replaceChildren();
             strategies.forEach((item) => {
                 const label = document.createElement('label');
                 label.className = 'check-box';

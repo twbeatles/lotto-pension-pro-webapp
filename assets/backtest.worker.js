@@ -100,7 +100,7 @@ function summarizeReport(report) {
 }
 
 function prepareStatsIndex(statsData = []) {
-    const allStats = [...statsData].sort((a, b) => Number(a.draw_no) - Number(b.draw_no));
+    const allStats = statsData.toSorted((a, b) => Number(a.draw_no) - Number(b.draw_no));
     const drawMap = new Map();
     const drawIndex = new Map();
 
@@ -254,7 +254,7 @@ async function runBacktest({
         comparisons.push(summarizeReport(report));
     }
 
-    const sorted = [...comparisons].sort((a, b) => b.roi - a.roi);
+    const sorted = comparisons.toSorted((a, b) => b.roi - a.roi);
     const winner = sorted[0]?.strategyId || null;
 
     self.postMessage({

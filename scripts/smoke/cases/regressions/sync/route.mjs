@@ -15,11 +15,7 @@ import {
 async function runRefreshCurrentRouteStaleRegression() {
     const calls = [];
 
-    let release;
-
-    const pending = new Promise((resolve) => {
-        release = resolve;
-    });
+    const { promise: pending, resolve: release } = Promise.withResolvers();
 
     const ctx = {
         currentRoute: 'stats',

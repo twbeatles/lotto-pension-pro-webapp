@@ -10,7 +10,7 @@ export const generatorFormStrategyMethods = {
         const current = select.value || 'ensemble_weighted';
         const includeExperimental = Boolean($('#genShowExperimental')?.checked);
         const items = listStrategies({ includeExperimental, scope: 'generator' });
-        select.innerHTML = '';
+        select.replaceChildren();
         items.forEach((item) => {
             const opt = document.createElement('option');
             opt.value = item.id;

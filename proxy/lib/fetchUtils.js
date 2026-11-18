@@ -6,16 +6,12 @@ export { FETCH_TIMEOUT_MS, FETCH_RETRY_COUNT };
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function fetchWithTimeout(url, init = {}, timeoutMs = FETCH_TIMEOUT_MS) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-        return await fetch(url, {
-            ...init,
-            signal: controller.signal
-        });
-    } finally {
-        clearTimeout(timer);
-    }
+    const timeoutSignal = AbortSignal.timeout(timeoutMs);
+    const signal = init.signal ? AbortSignal.any([init.signal, timeoutSignal]) : timeoutSignal;
+    return await fetch(url, {
+        ...init,
+        signal
+    });
 }
 
 async function fetchWithRetry(url, init = {}, retries = FETCH_RETRY_COUNT) {

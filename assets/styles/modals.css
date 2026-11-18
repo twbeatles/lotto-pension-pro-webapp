@@ -13,6 +13,7 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
+    overscroll-behavior: contain;
     transition:
         opacity 0.2s ease,
         visibility 0.2s ease;
@@ -30,6 +31,7 @@
     max-height: calc(100dvh - 48px);
     padding: 24px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     border: 1px solid var(--border-light);
     border-radius: var(--radius-lg);
     background: var(--surface);

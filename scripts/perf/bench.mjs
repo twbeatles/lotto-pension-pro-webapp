@@ -103,7 +103,7 @@ function runBacktestLikeBench(stats) {
         })
     );
 
-    const sorted = [...stats].sort((a, b) => Number(a.draw_no) - Number(b.draw_no));
+    const sorted = stats.toSorted((a, b) => Number(a.draw_no) - Number(b.draw_no));
     const drawIndex = new Map();
     sorted.forEach((draw, idx) => drawIndex.set(Number(draw.draw_no), idx));
     const engine = new StrategyEngine(sorted);

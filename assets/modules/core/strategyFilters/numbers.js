@@ -8,7 +8,7 @@ export function countConsecutivePairs(numbers) {
 
 export function toSortedUniqueNumbers(numbers, assumeSorted = false) {
     if (!Array.isArray(numbers) || numbers.length !== 6) return null;
-    const sorted = assumeSorted ? numbers : [...numbers].sort((a, b) => a - b);
+    const sorted = assumeSorted ? numbers : numbers.toSorted((a, b) => a - b);
 
     for (let i = 0; i < sorted.length; i++) {
         const n = Number(sorted[i]);

@@ -20,7 +20,7 @@ export const appModuleLoaderRequestBridgeMethods = {
         );
         const list = $('#genResultList');
         if (list) {
-            list.innerHTML = '';
+            list.replaceChildren();
             this.generator?.renderResultItem(nums, 0, list);
         }
         UIManager.toast('번호 추천 결과로 생성 결과를 교체했습니다.', 'success');

@@ -71,8 +71,7 @@ export const pension720StatsMethods = {
         const summary = engine.getSummary();
         const maxGroupScore = Math.max(...summary.topGroups.map((item) => item.score), 1);
         summary.topGroups
-            .slice()
-            .sort((a, b) => a.group - b.group)
+            .toSorted((a, b) => a.group - b.group)
             .forEach((item) => {
                 const row = makeEl('div', 'p720-stat-row');
                 row.appendChild(makeEl('span', 'p720-stat-label', `${item.group}조`));

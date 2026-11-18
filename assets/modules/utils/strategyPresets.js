@@ -64,7 +64,7 @@ export class StrategyPresetController {
         const presets = this.data.getStrategyPresets(this.scope);
         const preferred = String(selectedId || select.value || '').trim();
 
-        select.innerHTML = '';
+        select.replaceChildren();
         const placeholder = document.createElement('option');
         placeholder.value = '';
         placeholder.textContent = presets.length ? '저장한 설정 고르기' : '저장한 설정 없음';

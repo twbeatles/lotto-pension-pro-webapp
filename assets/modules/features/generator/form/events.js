@@ -53,7 +53,7 @@ export const generatorFormEventMethods = {
         const clearBtn = $('#clearResults');
         if (clearBtn)
             clearBtn.addEventListener('click', () => {
-                $('#genResultList').innerHTML = '';
+                $('#genResultList')?.replaceChildren();
                 this.data.setGeneratedEntries([]);
                 this.renderTemporaryResultNotice?.();
             });

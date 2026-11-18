@@ -55,7 +55,7 @@ export const dataSyncOrchestratorFetchLatestApiMethods = {
         const logEl = $('#syncLog');
         if (logEl && !silent) {
             logEl.style.display = 'block';
-            logEl.innerHTML = '';
+            logEl.replaceChildren();
             logEl.setAttribute('aria-busy', 'true');
         }
 

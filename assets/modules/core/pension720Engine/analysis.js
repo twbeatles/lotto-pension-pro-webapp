@@ -40,7 +40,7 @@ function buildPension720Analysis(sourceData = []) {
 
     for (let pos = 0; pos < 6; pos++) {
         for (let digit = 0; digit <= 9; digit++) {
-            const lastSeen = [...rows].reverse().find((draw) => draw.digits[pos] === digit)?.draw_no || 0;
+            const lastSeen = rows.findLast((draw) => draw.digits[pos] === digit)?.draw_no || 0;
             digitGapStats[pos][digit] = latestDrawNo && lastSeen ? latestDrawNo - lastSeen : rows.length;
         }
     }

@@ -28,7 +28,7 @@ export const backtestRenderingWinRowMethods = {
     renderStoredWinRows() {
         const tbody = $('#btResultTable tbody');
         if (!tbody) return;
-        tbody.innerHTML = '';
+        tbody.replaceChildren();
         if (!this.lastWinRows.length) return;
 
         const fragment = document.createDocumentFragment();

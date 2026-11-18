@@ -16,10 +16,7 @@ async function runAiRunStaleTokenRegression() {
         '#page-ai .ai-container': createField()
     });
 
-    let releaseFirst;
-    const firstGate = new Promise((resolveGate) => {
-        releaseFirst = resolveGate;
-    });
+    const { promise: firstGate, resolve: releaseFirst } = Promise.withResolvers();
 
     const ctx = {
         app: {

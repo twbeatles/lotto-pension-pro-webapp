@@ -21,7 +21,7 @@ export const appDataListPaginationMethods = {
         if (!el) return;
         const totalItems = Number(pageInfo?.totalItems || 0);
         if (!totalItems) {
-            el.innerHTML = '';
+            el.replaceChildren();
             return;
         }
 

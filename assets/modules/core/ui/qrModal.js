@@ -22,7 +22,7 @@ export const uiQrModalMethods = {
         const modal = $('#qrModal');
         const container = $('#qrCanvasContainer');
         if (!modal || !container) return;
-        container.innerHTML = '';
+        container.replaceChildren();
 
         const payload = `로또 6/45\n번호: ${this.formatNumbers(nums)}`;
         try {

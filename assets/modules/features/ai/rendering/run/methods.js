@@ -30,11 +30,11 @@ export const aiRenderingRunMethods = {
             btn.disabled = true;
             btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> 번호 고르는 중...';
         }
-        out.innerHTML = '';
+        out.replaceChildren();
         this.app.data.state.aiResults = [];
         this.app.data.persistTemporaryResultsToSession?.();
         out.setAttribute('aria-busy', 'true');
-        log.innerHTML = '';
+        log.replaceChildren();
         aiContainer?.classList.add('fx-active');
 
         const request = this.buildStrategyRequest();

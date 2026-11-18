@@ -44,7 +44,7 @@ function assertTicketShape(sets, expectedCount) {
     assert.ok(sets.length <= expectedCount, 'sets must not exceed requested count');
     for (const set of sets) {
         assert.equal(set.length, 6, 'each set must contain 6 numbers');
-        const sorted = [...set].sort((a, b) => a - b);
+        const sorted = set.toSorted((a, b) => a - b);
         assert.deepEqual(set, sorted, 'set must be sorted');
         assert.equal(new Set(set).size, 6, 'set must contain unique numbers');
         for (const n of set) assert.ok(n >= 1 && n <= 45, 'numbers must be in [1, 45]');
@@ -66,6 +66,9 @@ function createField(overrides = {}) {
         },
         addEventListener() {},
         appendChild() {},
+        replaceChildren() {
+            this.innerHTML = '';
+        },
         setAttribute() {},
         ...overrides
     };

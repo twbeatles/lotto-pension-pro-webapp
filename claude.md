@@ -14,15 +14,15 @@ Current handoff note for agents working on `lotto-pension-pro-webapp`.
 
 - Lotto 6/45 static data:
     - Source: `data/winning_stats.json`
-    - Latest draw: `1247`
-    - Rows: `1246`
+    - Latest draw: `1250`
+    - Rows: `1249`
     - Allowed missing draw: `[146]`
 - Pension720+ static data:
     - Source: `data/pension720_stats.json`
-    - Latest draw: `338`
-    - Latest date: `2026-10-22`
-    - Latest primary: `1조 354154`
-    - Latest bonus: `548210`
+    - Latest draw: `341`
+    - Latest date: `2026-11-12`
+    - Latest primary: `3조 194929`
+    - Latest bonus: `783820`
 - Both data files are included in the generated service-worker precache manifest.
 
 ## Runtime Shape

@@ -54,8 +54,8 @@ Lotto official freshness와 Pension720+ freshness 검증은 공식 endpoint를 �
 
 - Lotto 6/45:
     - 정적 데이터: `data/winning_stats.json`
-    - 최신 회차: `1247`
-    - row 수: `1246`
+    - 최신 회차: `1250`
+    - row 수: `1249`
     - 허용 누락 회차: `[146]`
     - 동기화: `npm run sync:lotto`
     - 개발 검증: `npm run check:data-freshness`
@@ -63,10 +63,10 @@ Lotto official freshness와 Pension720+ freshness 검증은 공식 endpoint를 �
     - 공식 필드 검증: `npm run check:lotto:official`
 - Pension720+:
     - 정적 데이터: `data/pension720_stats.json`
-    - 최신 회차: `338`
-    - 최신 날짜: `2026-10-22`
-    - 최신 1등: `1조 354154`
-    - 최신 보너스: `548210`
+    - 최신 회차: `341`
+    - 최신 날짜: `2026-11-12`
+    - 최신 1등: `3조 194929`
+    - 최신 보너스: `783820`
     - 동기화: `npm run sync:pension720`
     - 검증: `npm run check:pension720`
     - 공식 최신성 검증: `npm run check:pension720:freshness`

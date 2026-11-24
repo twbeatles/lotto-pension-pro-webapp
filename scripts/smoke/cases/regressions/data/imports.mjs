@@ -850,6 +850,128 @@ function runImportMergeHistoryCapRegression() {
     );
 }
 
+function runImportOrphanCampaignRefRegression() {
+    const data = new DataManager();
+    data.state.campaigns = [{ id: 'camp_keep', name: 'keep', startDrawNo: 1300, weeks: 1, setsPerWeek: 1 }];
+
+    const ctx = Object.create(DataIOModule.prototype);
+    ctx.data = data;
+    ctx.describeAppliedSettings = () => [];
+    ctx.mergeByNumbers = (existing, incoming) => [...incoming, ...existing];
+    ctx.mergeHistoryEntries = (existing, incoming) => [...incoming, ...existing];
+    ctx.mergeTickets = (existing, incoming) => [...existing, ...incoming];
+    ctx.mergeCampaigns = (existing, incoming) => [...existing, ...incoming];
+    ctx.mergePension720Tickets = (existing, incoming) => [...existing, ...incoming];
+    ctx.mergePension720Campaigns = (existing, incoming) => [...existing, ...incoming];
+    ctx.mergeLocalUpdates = (existing, incoming) => [...existing, ...incoming];
+    ctx.normalizeLocalUpdates = (items) => ({ items, droppedFuture: 0 });
+    ctx.mergeStrategyPresets = (existing, incoming) => [...existing, ...incoming];
+    ctx.pruneCampaignsWithoutTickets = (campaigns) => ({ campaigns, removed: [] });
+    ctx.prunePension720CampaignsWithoutTickets = (campaigns) => ({ campaigns, removed: [] });
+
+    const ghostTicket = {
+        id: 't_ghost',
+        numbers: [1, 2, 3, 4, 5, 6],
+        targetDrawNo: 1300,
+        source: 'import',
+        campaignId: 'ghost_campaign',
+        createdAt: '2026-05-01T00:00:00.000Z'
+    };
+    const keptTicket = {
+        id: 't_kept',
+        numbers: [7, 8, 9, 10, 11, 12],
+        targetDrawNo: 1300,
+        source: 'import',
+        campaignId: 'camp_keep',
+        createdAt: '2026-05-01T00:00:00.000Z'
+    };
+    const incoming = {
+        favorites: [],
+        history: [],
+        theme: 'dark',
+        proxy: '',
+        droppedInvalidProxy: false,
+        tickets: [ghostTicket, keptTicket],
+        campaigns: [],
+        pension720Tickets: [],
+        pension720Campaigns: [],
+        alertPrefs: {},
+        localUpdates: [],
+        futureDropped: 0,
+        strategyPresets: []
+    };
+    const options = {
+        mode: 'merge',
+        applyProxy: false,
+        applyTheme: false,
+        applyAlerts: false,
+        applyStrategyPrefs: false
+    };
+
+    const prepared = ctx.buildImportPreview(incoming, options);
+    assert.equal(prepared.preview.orphanRefs, 1, 'merge preview must count dangling campaign references');
+    const byId = new Map(prepared.next.tickets.map((ticket) => [ticket.id, ticket]));
+    assert.equal(byId.get('t_ghost')?.campaignId, '', 'dangling campaign references must be detached on merge');
+    assert.equal(byId.get('t_kept')?.campaignId, 'camp_keep', 'references to existing campaigns must be preserved');
+
+    const overwrite = ctx.buildImportPreview(incoming, { ...options, mode: 'overwrite' });
+    assert.equal(
+        overwrite.preview.orphanRefs,
+        2,
+        'overwrite preview must count all references missing from the incoming campaigns'
+    );
+    const overwriteById = new Map(overwrite.next.tickets.map((ticket) => [ticket.id, ticket]));
+    assert.equal(
+        overwriteById.get('t_ghost')?.campaignId,
+        '',
+        'dangling campaign references must be detached on overwrite'
+    );
+    assert.equal(
+        overwriteById.get('t_kept')?.campaignId,
+        '',
+        'references absent from the incoming campaigns must be detached on overwrite'
+    );
+}
+
+async function runImportUnsupportedVersionHeadRejectRegression() {
+    const previousToast = UIManager.toast;
+    const toasts = [];
+    UIManager.toast = (message, type = 'info') => {
+        toasts.push(`${type}:${message}`);
+    };
+
+    try {
+        const data = new DataManager();
+        const ctx = Object.create(DataIOModule.prototype);
+        ctx.data = data;
+
+        let fullRead = false;
+        const file = {
+            size: 32 * 1024 * 1024,
+            slice: () => ({
+                async text() {
+                    return `{"version":99,"favorites":${' '.repeat(100)}}`;
+                }
+            }),
+            async text() {
+                fullRead = true;
+                throw new Error('full file must not be read for unsupported versions');
+            }
+        };
+
+        await ctx.importAll({ currentTarget: { files: [file], value: 'unsupported.json' } });
+
+        assert.equal(fullRead, false, 'unsupported backup versions must be rejected before reading the full file');
+        assert.ok(
+            toasts.some((entry) => entry.includes('지원되지 않는 백업 형식')),
+            'unsupported backup versions must surface the import-unsupported notice'
+        );
+        assert.equal(ctx._importInFlight, false, 'import guard must reset after early rejection');
+    } finally {
+        UIManager.toast = previousToast;
+    }
+}
+
 export {
     runImportSafetyLimitsRegression,
     runLoadOrphanCampaignMigrationRegression,
@@ -857,5 +979,7 @@ export {
     runImportOrphanCampaignCleanupRegression,
     runImportPreviewAndOverwriteBackupRegression,
     runImportProxyValidationRegression,
-    runImportMergeHistoryCapRegression
+    runImportMergeHistoryCapRegression,
+    runImportOrphanCampaignRefRegression,
+    runImportUnsupportedVersionHeadRejectRegression
 };

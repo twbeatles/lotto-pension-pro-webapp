@@ -727,6 +727,93 @@ async function runPwaCacheHealthRegression() {
     );
 }
 
+async function runSwUpdateDeferralRegression() {
+    const pwaSource = await readFile(resolve(process.cwd(), 'assets/modules/bootstrap/pwa.js'), 'utf8');
+    assert.match(
+        pwaSource,
+        /hasPendingAppWork/,
+        'PWA update path must detect in-flight work before reloading other tabs'
+    );
+    assert.match(
+        pwaSource,
+        /strategyWorker\?\.pending\?\.size|backtest\?\.isRunning|syncInFlightPromise/,
+        'PWA update deferral must cover worker runs, backtest runs, and in-flight sync'
+    );
+    assert.match(
+        pwaSource,
+        /scheduleDeferredReload/,
+        'PWA update path must defer other-tab reload while work is in flight'
+    );
+    assert.match(
+        pwaSource,
+        /UPDATE_DEFER_MAX_ATTEMPTS/,
+        'deferred reload must have a bounded wait so tabs eventually converge'
+    );
+    assert.match(
+        pwaSource,
+        /if \(hasPendingAppWork\(\)\) \{\s*scheduleDeferredReload\(\);/,
+        'other-tab SW_ACTIVATED handling must defer instead of reloading immediately when busy'
+    );
+    assert.match(pwaSource, /reloadForUpdate/, 'PWA update path must flush persistence before the eventual reload');
+}
+
+async function runCrossTabConflictSnapshotRegression() {
+    const previousLocal = globalThis.localStorage;
+    const previousSession = globalThis.sessionStorage;
+    const previousConfirm = UIManager.confirm;
+    const previousToast = UIManager.toast;
+    const remoteFavorites = [{ numbers: [1, 2, 3, 4, 5, 6], date: '2026-05-17T00:00:00.000Z' }];
+    globalThis.localStorage = makeMemoryStorage({ [CONFIG.KEYS.FAV]: JSON.stringify(remoteFavorites) });
+    globalThis.sessionStorage = makeMemoryStorage();
+    UIManager.toast = () => {};
+    UIManager.confirm = async () => true;
+
+    try {
+        const app = Object.create(LottoApp.prototype);
+        const snapshot = app.stashCrossTabConflictSnapshot([CONFIG.KEYS.FAV]);
+        assert.ok(snapshot, 'conflict snapshot must be stashed before the local flush overwrites remote values');
+        assert.deepEqual(snapshot.keys, [CONFIG.KEYS.FAV], 'snapshot must record the conflicted keys');
+        assert.deepEqual(
+            JSON.parse(snapshot.values[CONFIG.KEYS.FAV]),
+            remoteFavorites,
+            'snapshot must preserve the remote values verbatim'
+        );
+
+        const peeked = app.peekCrossTabConflictSnapshot();
+        assert.equal(peeked?.at, snapshot.at, 'stashed snapshot must be retrievable within the session');
+
+        globalThis.localStorage.setItem(CONFIG.KEYS.FAV, JSON.stringify([]));
+        app.data = {
+            load() {},
+            runWithBroadcastSuppressed(task) {
+                task();
+            }
+        };
+        app.applyTheme = () => {};
+        app.renderSettingsPanel = () => {};
+        app.updateLatestWin = () => {};
+        app.bindTargetDrawInputs = () => {};
+        app._syncLoadedModulesFromState = () => {};
+        app.refreshCurrentRoute = async () => {};
+
+        const restored = await app.restoreCrossTabConflictSnapshot();
+        assert.equal(restored, true, 'restore must write the snapshot back to storage');
+        assert.deepEqual(
+            JSON.parse(globalThis.localStorage.getItem(CONFIG.KEYS.FAV)),
+            remoteFavorites,
+            'restore must bring back the overwritten remote values'
+        );
+        assert.equal(app.peekCrossTabConflictSnapshot(), null, 'snapshot must be cleared after a successful restore');
+    } finally {
+        UIManager.confirm = previousConfirm;
+        UIManager.toast = previousToast;
+        if (previousLocal === undefined) delete globalThis.localStorage;
+        else globalThis.localStorage = previousLocal;
+        if (previousSession === undefined) delete globalThis.sessionStorage;
+        else globalThis.sessionStorage = previousSession;
+    }
+}
+
 export {
     runAutoSyncAvailabilityRegression,
     runBootFailureSurfaceRegression,
@@ -739,6 +826,8 @@ export {
     runPension720OfficialCacheRegression,
     runPwaCacheHealthRegression,
     runBackupUnavailableFallbackResultRegression,
+    runCrossTabConflictSnapshotRegression,
+    runSwUpdateDeferralRegression,
     runRemoteRehydrateFlushesPendingPersistenceRegression,
     runStorageDirtyRetainedOnFailureRegression,
     runStrategyWorkerPostMessageCleanupRegression,

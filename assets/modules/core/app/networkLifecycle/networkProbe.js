@@ -1,3 +1,5 @@
+import { DHLOTTERY_WEB_ROOT } from '../../data/endpoints.js';
+
 export const appNetworkLifecycleProbeMethods = {
     getNetworkProbeTargets() {
         const targets = [];
@@ -28,7 +30,7 @@ export const appNetworkLifecycleProbeMethods = {
             }
         }
 
-        push('공식 로또 웹', 'https://www.dhlottery.co.kr/');
+        push('공식 로또 웹', DHLOTTERY_WEB_ROOT);
         return targets;
     },
 

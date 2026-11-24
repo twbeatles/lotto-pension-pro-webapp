@@ -47,6 +47,7 @@ export const checkResultSingleDrawMethods = {
         }
         this.currentTicket = ticket.numbers;
         this.currentDrawNo = latest.draw_no;
+        const unverified = this.data.isDrawUnverified?.(latest.draw_no) === true;
         const winSet = new Set(latest.numbers);
         const matchCount = ticket.numbers.filter((n) => winSet.has(n)).length;
         const bonusHit = ticket.numbers.includes(latest.bonus);
@@ -81,10 +82,10 @@ export const checkResultSingleDrawMethods = {
         <div class="check-section">
           <div class="label">내 번호</div>
           <div class="ball-container sm">${this.renderTicketBalls(ticket.numbers, winSet)}</div>
-          <div class="meta">맞힌 개수: <b>${hitText}</b> · 보너스 번호: <b>${bonusHit ? '맞힘' : '안 맞음'}</b>${quantity > 1 ? ` · 구매 수량: <b>${quantity}장</b>` : ''}</div>
+          <div class="meta">맞힌 개수: <b>${hitText}</b> · 보너스 번호: <b>${bonusHit ? '맞힘' : '안 맞음'}</b>${quantity > 1 ? ` · 구매 수량: <b>${quantity}장</b>` : ''}${unverified ? ' · <b>미확인 회차</b>(공식 확인 전까지 참고만 하세요)' : ''}</div>
         </div>
       </div>
     `;
-        if (rank) void celebrateWin({ rank });
+        if (rank && !unverified) void celebrateWin({ rank });
     }
 };

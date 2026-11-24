@@ -8,7 +8,12 @@ export const checkListAccessorMethods = {
     },
 
     getTicketStatusLabel(item) {
-        if (!item?.checked) return UI_STRINGS.check.ticketStatus.pending;
+        if (!item?.checked) {
+            if (this.data?.isDrawUnverified?.(item?.targetDrawNo)) {
+                return UI_STRINGS.check.ticketStatus.unverified;
+            }
+            return UI_STRINGS.check.ticketStatus.pending;
+        }
         if (Number(item.checked.rank) > 0) return `${item.checked.rank}등`;
         return UI_STRINGS.check.ticketStatus.lose;
     },

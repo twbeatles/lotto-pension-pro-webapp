@@ -1,4 +1,4 @@
-import { countStoredItems, safeClone } from '../importHelpers.js';
+import { countStoredItems, detachDanglingCampaignRefs, safeClone } from '../importHelpers.js';
 import { capImportHistory } from './historyCap.js';
 
 export function buildOverwriteImportPreview(ctx, incoming, importOptions) {
@@ -6,13 +6,21 @@ export function buildOverwriteImportPreview(ctx, incoming, importOptions) {
     const incomingTicketTotal = ctx.data.getTotalTicketCount(incoming.tickets);
     const appliedSettings = ctx.describeAppliedSettings(importOptions);
 
-    const campaignCleanup = ctx.pruneCampaignsWithoutTickets(
-        safeClone(incoming.campaigns),
-        safeClone(incoming.tickets)
+    const incomingCampaignIds = new Set(
+        incoming.campaigns.map((item) => String(item?.id || '').trim()).filter(Boolean)
     );
+    const incomingPension720CampaignIds = new Set(
+        incoming.pension720Campaigns.map((item) => String(item?.id || '').trim()).filter(Boolean)
+    );
+    const detachedTickets = detachDanglingCampaignRefs(safeClone(incoming.tickets), [...incomingCampaignIds]);
+    const detachedPension720Tickets = detachDanglingCampaignRefs(safeClone(incoming.pension720Tickets), [
+        ...incomingPension720CampaignIds
+    ]);
+    const orphanRefs = detachedTickets.detached + detachedPension720Tickets.detached;
+    const campaignCleanup = ctx.pruneCampaignsWithoutTickets(safeClone(incoming.campaigns), detachedTickets.tickets);
     const pension720CampaignCleanup = ctx.prunePension720CampaignsWithoutTickets(
         safeClone(incoming.pension720Campaigns),
-        safeClone(incoming.pension720Tickets)
+        detachedPension720Tickets.tickets
     );
     const added = countStoredItems({
         favorites: incoming.favorites,
@@ -36,6 +44,7 @@ export function buildOverwriteImportPreview(ctx, incoming, importOptions) {
             duplicate: 0,
             skipped: cleaned,
             cleaned,
+            orphanRefs,
             futureDropped: incoming.futureDropped,
             appliedSettings,
             projectedTicketTotal: incomingTicketTotal,
@@ -46,9 +55,9 @@ export function buildOverwriteImportPreview(ctx, incoming, importOptions) {
         next: {
             favorites: incoming.favorites,
             history: historyCap.items,
-            tickets: incoming.tickets,
+            tickets: detachedTickets.tickets,
             campaigns: campaignCleanup.campaigns,
-            pension720Tickets: incoming.pension720Tickets,
+            pension720Tickets: detachedPension720Tickets.tickets,
             pension720Campaigns: pension720CampaignCleanup.campaigns,
             localUpdates: incoming.localUpdates,
             strategyPresets: incoming.strategyPresets,

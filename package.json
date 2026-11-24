@@ -8,13 +8,13 @@
     "node": ">=26.0.0"
   },
   "scripts": {
-    "build": "npm run lint && npm run check:utf8-korean && npm run check:innerhtml-escape && npm run check:asset-versions && npm run check:data-freshness && npm run check:pension720 && npm run check:pension720:freshness && node scripts/smoke/smoke.mjs",
+    "build": "npm run lint && npm run check:utf8-korean && npm run check:innerhtml-escape && npm run check:asset-versions && npm run check:endpoints && npm run check:data-freshness && npm run check:pension720 && npm run check:pension720:freshness && node scripts/smoke/smoke.mjs",
     "build:release": "npm run build && npm run check:data-freshness:strict && npm run check:lotto:official",
     "build:release:browser": "npm run build:release && npm run test:sync-live:browser:official",
     "ci:data:check": "npm run check:data-freshness:strict && npm run check:lotto:official:scheduled && npm run check:pension720:freshness:scheduled && npm run check:docs-data-baseline",
     "ci:data:refresh": "node scripts/refresh_ci_data.mjs",
     "ci:release": "npm run lint && npm run check:data-freshness && npm run check:pension720 && node scripts/smoke/smoke.mjs",
-    "ci:verify": "npm run lint && npm run check:utf8-korean && npm run check:innerhtml-escape && npm run check:asset-versions && npm run check:pension720 && npm run check:docs-data-baseline && node scripts/smoke/smoke.mjs",
+    "ci:verify": "npm run lint && npm run check:utf8-korean && npm run check:innerhtml-escape && npm run check:asset-versions && npm run check:endpoints && npm run check:pension720 && npm run check:docs-data-baseline && node scripts/smoke/smoke.mjs",
     "ci:browser-official": "npm run check:cors-relay-contract && npm run test:sync-live:browser:official",
     "check:cors-relay-contract": "node scripts/check_cors_relay_contract.mjs",
     "audit:sites": "node scripts/audit_external_sites.mjs",
@@ -36,6 +36,7 @@
     "check:utf8-korean": "node scripts/check_utf8_korean.mjs",
     "check:innerhtml-escape": "node scripts/check_innerhtml_escape.mjs",
     "check:asset-versions": "node scripts/check_asset_versions.mjs",
+    "check:endpoints": "node scripts/check_external_endpoints.mjs",
     "check:pension720": "node scripts/fetch_pension720_stats.mjs --check",
     "check:pension720:freshness": "node scripts/fetch_pension720_stats.mjs --check-online",
     "check:pension720:freshness:scheduled": "node scripts/fetch_pension720_stats.mjs --check-online --defer-official-unavailable --defer-estimated-missing",

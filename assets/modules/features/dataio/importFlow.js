@@ -2,6 +2,10 @@ import { CONFIG } from '../../utils/config.js';
 import { UIManager } from '../../core/UIManager.js';
 import { normalizeBackupPayload } from '../../utils/backup.js';
 import { UI_STRINGS } from '../../utils/strings.js';
+import { peekBackupVersionFromHead } from './importHelpers.js';
+
+const BACKUP_HEAD_PEEK_BYTES = 65536;
+const SUPPORTED_BACKUP_VERSIONS = [1, 2, 3, 4, 5];
 
 export const dataIoImportFlowMethods = {
     async confirmPreparedImport(prepared) {
@@ -53,6 +57,14 @@ export const dataIoImportFlowMethods = {
 
         this._importInFlight = true;
         try {
+            if (typeof file.slice === 'function') {
+                const headText = await file.slice(0, BACKUP_HEAD_PEEK_BYTES).text();
+                const headVersion = peekBackupVersionFromHead(headText);
+                if (headVersion !== null && !SUPPORTED_BACKUP_VERSIONS.includes(headVersion)) {
+                    UIManager.toast(UI_STRINGS.dataio.importUnsupported, 'error', 3500);
+                    return;
+                }
+            }
             const text = await file.text();
             const json = JSON.parse(text);
             const normalized = normalizeBackupPayload(json);
@@ -129,7 +141,8 @@ export const dataIoImportFlowMethods = {
                           skipped: prepared.preview.skipped,
                           applied: prepared.preview.appliedSettings,
                           cleaned: prepared.preview.cleaned,
-                          futureDropped: prepared.preview.futureDropped
+                          futureDropped: prepared.preview.futureDropped,
+                          orphanRefs: prepared.preview.orphanRefs
                       });
             UIManager.toast(message, 'success');
         } catch (err) {

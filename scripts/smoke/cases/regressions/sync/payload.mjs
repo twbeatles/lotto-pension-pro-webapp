@@ -538,6 +538,80 @@ async function runSyncThirdPartyProviderNoticeRegression() {
     );
 }
 
+async function runSyncRelayDriftHoldRegression() {
+    const dm = new DataManager();
+    dm.state.winningStats = [
+        {
+            draw_no: 1215,
+            date: '2026-05-10',
+            numbers: [1, 2, 3, 4, 5, 6],
+            bonus: 7,
+            prize_amount: 0,
+            winners_count: 0,
+            total_sales: 0
+        }
+    ];
+    dm.state.ticketBook = [
+        {
+            id: 'relay-drift-t1',
+            numbers: [1, 2, 3, 4, 5, 6],
+            targetDrawNo: 1215,
+            source: 'generator',
+            quantity: 1,
+            checked: null,
+            createdAt: '2026-05-11T00:00:00.000Z'
+        }
+    ];
+
+    dm.buildCustomSingleFetchUrls = () => [];
+    dm.buildBuiltInSingleFetchUrls = () => [
+        { label: '공식 API', url: 'https://official.example/fail?draw=1215' },
+        { label: 'corsproxy.io', url: 'https://corsproxy.io/?url=relay1215' }
+    ];
+
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async (url) => {
+        if (String(url).includes('official.example')) {
+            throw new TypeError('Failed to fetch');
+        }
+        return {
+            ok: true,
+            status: 200,
+            text: async () =>
+                JSON.stringify({
+                    draw_no: 1215,
+                    date: '2026-05-10',
+                    numbers: [7, 8, 9, 10, 11, 12],
+                    bonus: 13
+                })
+        };
+    };
+
+    try {
+        const fetched = await dm.fetchOneDrawWithSource(1215, { url: '', source: 'built-in' });
+        assert.equal(Number(fetched.item?.draw_no), 1215, 'relay drift payload must still normalize');
+        assert.equal(fetched.source, 'third_party', 'relay-fetched draw must resolve to third_party source');
+
+        const conflicts = dm.detectDrawConflicts(dm.state.winningStats, [fetched.item]);
+        assert.deepEqual(conflicts, [1215], 'drifted numbers must be detected as a conflict');
+
+        dm.markDrawsUnverified([Number(fetched.item.draw_no)]);
+        assert.equal(dm.isDrawUnverified(1215), true, 'relay-sourced draw must stay unverified');
+
+        const held = await dm.reconcileTicketChecks({ silent: true });
+        assert.equal(dm.state.ticketBook[0].checked, null, 'ticket on an unverified draw must not settle');
+        assert.equal(held.heldUnverified, 1, 'unverified hold must be counted in the summary');
+
+        dm.markDrawsVerified([1215]);
+        assert.equal(dm.isDrawUnverified(1215), false, 'official confirmation must clear verification');
+        const settled = await dm.reconcileTicketChecks({ silent: true });
+        assert.equal(Number(dm.state.ticketBook[0].checked?.rank), 1, 'verified draw must settle the ticket');
+        assert.equal(settled.heldUnverified, 0, 'no hold must remain after verification');
+    } finally {
+        globalThis.fetch = originalFetch;
+    }
+}
+
 export {
     runSyncInvalidPayloadRegression,
     runSyncPayloadDrawIntegerGuardRegression,
@@ -548,5 +622,6 @@ export {
     runSyncFetchTimeoutAbortClassificationRegression,
     runSyncFetchHttpErrorContinuesRegression,
     runSyncFetchNetworkErrorContinuesRegression,
-    runSyncThirdPartyProviderNoticeRegression
+    runSyncThirdPartyProviderNoticeRegression,
+    runSyncRelayDriftHoldRegression
 };

@@ -32,6 +32,15 @@ const importRuntimePlan = [
         label: 'import merge history cap regression'
     },
     {
+        name: 'runImportOrphanCampaignRefRegression',
+        label: 'import orphan campaign ref regression'
+    },
+    {
+        name: 'runImportUnsupportedVersionHeadRejectRegression',
+        label: 'import unsupported version head-reject regression',
+        awaited: true
+    },
+    {
         name: 'runCampaignEmptySaveRegression',
         label: 'campaign-empty-save regression',
         awaited: true
@@ -118,6 +127,16 @@ const importRuntimePlan = [
     {
         name: 'runRemoteRehydrateFlushesPendingPersistenceRegression',
         label: 'remote rehydrate persistence-flush regression',
+        awaited: true
+    },
+    {
+        name: 'runCrossTabConflictSnapshotRegression',
+        label: 'cross-tab conflict snapshot regression',
+        awaited: true
+    },
+    {
+        name: 'runSwUpdateDeferralRegression',
+        label: 'sw update deferral regression',
         awaited: true
     },
     {

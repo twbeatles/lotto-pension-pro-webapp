@@ -39,18 +39,35 @@ export const UI_STRINGS = {
         backupExported: '백업 파일을 저장했습니다.',
         importUnsupported: '지원되지 않는 백업 형식입니다.',
         importInvalid: '백업 파일을 읽지 못했습니다.',
-        mergeComplete({ added = 0, duplicate = 0, skipped = 0, applied = [], cleaned = 0, futureDropped = 0 } = {}) {
+        mergeComplete({
+            added = 0,
+            duplicate = 0,
+            skipped = 0,
+            applied = [],
+            cleaned = 0,
+            futureDropped = 0,
+            orphanRefs = 0
+        } = {}) {
             const cleanupSuffix = cleaned > 0 ? `, 정리 ${cleaned}개 회차 묶음` : '';
             const futureSuffix = futureDropped > 0 ? `, 미래 회차 제외 ${futureDropped}건` : '';
+            const orphanSuffix = orphanRefs > 0 ? `, 없는 묶음 연결 ${orphanRefs}건 해제` : '';
             const suffix = applied.length ? `, 적용: ${applied.join('/')}` : '';
-            return `백업을 합쳐서 불러왔습니다. 추가 ${added}건, 중복 ${duplicate}건, 건너뜀 ${skipped}건${cleanupSuffix}${futureSuffix}${suffix}`;
+            return `백업을 합쳐서 불러왔습니다. 추가 ${added}건, 중복 ${duplicate}건, 건너뜀 ${skipped}건${cleanupSuffix}${futureSuffix}${orphanSuffix}${suffix}`;
         },
-        overwriteComplete({ added = 0, skipped = 0, applied = [], cleaned = 0, futureDropped = 0 } = {}) {
+        overwriteComplete({
+            added = 0,
+            skipped = 0,
+            applied = [],
+            cleaned = 0,
+            futureDropped = 0,
+            orphanRefs = 0
+        } = {}) {
             const skippedSuffix = skipped > 0 ? `, 건너뜀 ${skipped}건` : '';
             const cleanupSuffix = cleaned > 0 ? `, 정리 ${cleaned}개 회차 묶음` : '';
             const futureSuffix = futureDropped > 0 ? `, 미래 회차 제외 ${futureDropped}건` : '';
+            const orphanSuffix = orphanRefs > 0 ? `, 없는 묶음 연결 ${orphanRefs}건 해제` : '';
             const suffix = applied.length ? `, 적용: ${applied.join('/')}` : '';
-            return `백업으로 바꿔서 불러왔습니다. 반영 ${added}건${skippedSuffix}${cleanupSuffix}${futureSuffix}${suffix}`;
+            return `백업으로 바꿔서 불러왔습니다. 반영 ${added}건${skippedSuffix}${cleanupSuffix}${futureSuffix}${orphanSuffix}${suffix}`;
         }
     },
     sync: {
@@ -79,6 +96,18 @@ export const UI_STRINGS = {
         },
         logApplied(count = 0) {
             return `새 당첨 결과 ${count}회차를 반영했습니다.`;
+        },
+        logUnverified(unverified = []) {
+            const list = [...unverified].map(Number).filter(Number.isFinite).join(', ');
+            return `미확인 출처 ${list ? `${list}회` : ''}: 공개 중계로 받은 회차는 공식 확인 전까지 당첨 판정에 쓰지 않습니다.`;
+        },
+        unverifiedHeld(unverified = []) {
+            const list = [...unverified].map(Number).filter(Number.isFinite).join(', ');
+            return `공개 중계로 받은 ${list ? `${list}회` : '일부 회차'}는 아직 확인 전이라 당첨 판정을 미뤘어요. 공식 경로로 다시 확인되면 반영됩니다.`;
+        },
+        conflictHeld(conflicts = []) {
+            const list = [...conflicts].map(Number).filter(Number.isFinite).join(', ');
+            return `저장된 번호와 다른 당첨 번호가 들어왔어요(${list ? `${list}회` : ''}). 다시 확인할 때까지 당첨 판정을 미룹니다.`;
         },
         logNoNew: '새로 나온 회차가 없습니다.',
         logCancelled: '확인을 취소했습니다.',
@@ -132,6 +161,7 @@ export const UI_STRINGS = {
         ticketStatus: {
             all: '전체',
             pending: '추첨 전',
+            unverified: '미확인',
             win: '당첨',
             lose: '미당첨'
         }

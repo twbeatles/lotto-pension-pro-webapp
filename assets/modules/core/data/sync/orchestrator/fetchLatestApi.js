@@ -172,8 +172,12 @@ export const dataSyncOrchestratorFetchLatestApiMethods = {
                 fallbackTargetList = fallbackTargetList.slice(0, CONFIG.LIMITS.MAX_SYNC_FALLBACK_DRAWS);
             }
 
-            const fallbackItems = await this.fetchMissingDraws(fallbackTargetList, proxyConfig, log, abortSignal);
+            const fallbackResult = await this.fetchMissingDraws(fallbackTargetList, proxyConfig, log, abortSignal);
             this.ensureActiveSyncRun(runId);
+            const fallbackItems = Array.isArray(fallbackResult) ? fallbackResult : fallbackResult?.items || [];
+            const fallbackUnverified = Array.isArray(fallbackResult) ? [] : fallbackResult?.unverifiedDrawNos || [];
+            const fallbackVerified = Array.isArray(fallbackResult) ? [] : fallbackResult?.verifiedDrawNos || [];
+            const previousItems = Array.isArray(this.state.winningStats) ? [...this.state.winningStats] : [];
             fallbackItems.forEach((item) => {
                 if (!item || fetched.has(item.draw_no)) return;
                 fetched.add(item.draw_no);
@@ -189,6 +193,26 @@ export const dataSyncOrchestratorFetchLatestApiMethods = {
                 const localUpdateResult = this.setLocalUpdates(unique, {
                     warningMode: profile.toast ? 'manual' : 'auto'
                 });
+
+                const conflicts = this.detectDrawConflicts(previousItems, newItems);
+                const unverified = [...new Set([...fallbackUnverified, ...conflicts])].sort((a, b) => a - b);
+                if (unverified.length) {
+                    this.markDrawsUnverified(unverified);
+                    log(UI_STRINGS.sync.logUnverified(unverified), 'SYNC_UNVERIFIED', { unverified });
+                    if (profile.toast) {
+                        UIManager.toast(UI_STRINGS.sync.unverifiedHeld(unverified), 'warning', 5000);
+                    }
+                }
+                const chunkVerified = (chunkResult?.items || [])
+                    .map((item) => Number(item?.draw_no))
+                    .filter((drawNo) => Number.isInteger(drawNo) && drawNo > 0);
+                const verified = [...new Set([...fallbackVerified, ...chunkVerified])].filter(
+                    (drawNo) => !unverified.includes(drawNo)
+                );
+                if (verified.length) this.markDrawsVerified(verified);
+                if (conflicts.length && profile.toast) {
+                    UIManager.toast(UI_STRINGS.sync.conflictHeld(conflicts), 'warning', 5000);
+                }
 
                 log(UI_STRINGS.sync.logApplied(updatedCount), 'SYNC_APPLIED', { updatedCount });
                 await this.fetchWinningStats({ notifyTicketSettle: false });

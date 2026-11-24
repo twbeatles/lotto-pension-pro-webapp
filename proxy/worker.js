@@ -1,3 +1,10 @@
+import {
+    DHLOTTERY_HOSTNAME,
+    DHLOTTERY_LOTTO_INTRO_URL,
+    DHLOTTERY_WEB_ROOT,
+    LOTTO_OFFICIAL_DRAW_API_URL,
+    PENSION720_OFFICIAL_LIST_URL
+} from '../assets/modules/core/data/endpoints.js';
 import { extractPension720ListFromPayload } from '../assets/modules/core/data/pension720/remoteFetch.js';
 import { extractSingleDrawFromPayload } from '../assets/modules/core/data/sync/lottoPayloadCore.js';
 import { estimateLatestDrawKST } from '../assets/modules/utils/utils.js';
@@ -26,8 +33,7 @@ export {
     isAllowedProxyDrawNo
 };
 
-const DEFAULT_OFFICIAL_API_URL = 'https://www.dhlottery.co.kr/lt645/selectPstLt645Info.do?srchLtEpsd=';
-const PENSION720_OFFICIAL_LIST_URL = 'https://www.dhlottery.co.kr/pt720/selectPstPt720WnList.do';
+const DEFAULT_OFFICIAL_API_URL = LOTTO_OFFICIAL_DRAW_API_URL;
 const MAX_RANGE = 40;
 const RANGE_CONCURRENCY = 4;
 
@@ -83,7 +89,7 @@ const fetchOfficialRaw = async (drawNo) => {
             method: 'GET',
             headers: {
                 'User-Agent': 'Mozilla/5.0',
-                Referer: 'https://www.dhlottery.co.kr/lt645/intro',
+                Referer: DHLOTTERY_LOTTO_INTRO_URL,
                 Accept: 'application/json, text/javascript, */*; q=0.01',
                 'X-Requested-With': 'XMLHttpRequest'
             }
@@ -121,7 +127,7 @@ const fetchPension720OfficialList = async () => {
             method: 'GET',
             headers: {
                 'User-Agent': 'Mozilla/5.0',
-                Referer: 'https://www.dhlottery.co.kr/',
+                Referer: DHLOTTERY_WEB_ROOT,
                 Accept: 'application/json, text/javascript, */*; q=0.01',
                 'X-Requested-With': 'XMLHttpRequest'
             }
@@ -216,7 +222,7 @@ export default {
         if (targetUrlStr) {
             try {
                 const targetUrl = new URL(targetUrlStr);
-                if (targetUrl.hostname !== 'www.dhlottery.co.kr') {
+                if (targetUrl.hostname !== DHLOTTERY_HOSTNAME) {
                     return toJsonResponse(
                         { error: 'Forbidden domain' },
                         {
@@ -238,7 +244,7 @@ export default {
                 const res = await fetchWithRetry(targetUrl.toString(), {
                     headers: {
                         'User-Agent': 'Mozilla/5.0',
-                        Referer: 'https://www.dhlottery.co.kr/',
+                        Referer: DHLOTTERY_WEB_ROOT,
                         'X-Requested-With': 'XMLHttpRequest'
                     }
                 });

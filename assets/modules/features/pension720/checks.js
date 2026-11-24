@@ -39,6 +39,15 @@ export const pension720CheckMethods = {
 
         const summary = makeEl('div', 'p720-check-summary');
         summary.appendChild(makeEl('strong', '', `최신 ${latest.draw_no}회 · ${formatDate(latest.date)} 추첨`));
+        if (this.data.state.syncMeta?.pension720?.unverifiedLatest) {
+            summary.appendChild(
+                makeEl(
+                    'span',
+                    '',
+                    '미확인 회차 포함: 공개 중계로 받은 최신 번호는 공식 확인 전까지 참고로만 봐 주세요.'
+                )
+            );
+        }
         summary.appendChild(
             makeEl('span', '', `1등 ${latest.group}조 ${latest.number} · 보너스 ${latest.bonus_number}`)
         );

@@ -85,9 +85,27 @@ export const appSettingsSyncSectionMethods = {
                 : '-';
         }
         const syncWarningEl = $('#syncMetaWarning');
+        const unverifiedDrawNos = this.data.getUnverifiedDrawNos?.() || [];
+        const conflictSnapshot = this.peekCrossTabConflictSnapshot?.();
+        const conflictBtn = $('#restoreConflictSnapshotBtn');
+        const conflictMeta = $('#conflictSnapshotMeta');
+        if (conflictBtn) {
+            conflictBtn.style.display = conflictSnapshot ? '' : 'none';
+        }
+        if (conflictMeta) {
+            if (conflictSnapshot) {
+                conflictMeta.textContent = `다른 탭 데이터 임시 보관 중${conflictSnapshot.at ? ` (${conflictSnapshot.at})` : ''} · ${conflictSnapshot.keys?.length || 0}개 항목${conflictSnapshot.truncated ? ' (일부만 보관됨)' : ''}`;
+                conflictMeta.style.display = '';
+            } else {
+                conflictMeta.textContent = '';
+                conflictMeta.style.display = 'none';
+            }
+        }
         if (syncWarningEl) {
             if (syncMeta.mode === 'local_restore_failed' && syncMeta.lastFailureMessage) {
                 syncWarningEl.textContent = `백업 복원은 완료됐지만 당첨 데이터 재구성에 실패했습니다. ${syncMeta.lastFailureMessage}`;
+            } else if (unverifiedDrawNos.length) {
+                syncWarningEl.textContent = `공개 중계로 받은 ${unverifiedDrawNos.join(', ')}회는 아직 확인 전이라 당첨 판정을 미뤘어요. 공식 경로로 다시 확인되면 반영됩니다.`;
             } else if (activeProxyConfig?.invalid) {
                 syncWarningEl.textContent = `${activeProxyConfig.source} 연결 형식이 지원되지 않아 기본 자동 동기화를 사용 중입니다.`;
             } else if (freshness.isUnavailable) {
@@ -113,6 +131,8 @@ export const appSettingsSyncSectionMethods = {
             let syncState = { label: '최신', code: 'success' };
             if (syncMeta.mode === 'local_restore_failed') {
                 syncState = { label: '복원 실패', code: 'danger' };
+            } else if (unverifiedDrawNos.length) {
+                syncState = { label: '확인 중', code: 'warning' };
             } else if (freshness.isUnavailable) {
                 syncState = { label: '데이터 없음', code: 'danger' };
             } else if (freshness.isPartial) {

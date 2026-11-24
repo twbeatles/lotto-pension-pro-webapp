@@ -3,14 +3,19 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { promisify } from 'node:util';
 
+import {
+    DHLOTTERY_WEB_ROOT,
+    LOTTO_OFFICIAL_DRAW_API_URL,
+    PENSION720_OFFICIAL_LIST_URL
+} from '../assets/modules/core/data/endpoints.js';
 import { estimateLatestDrawKST, estimateLatestPension720DrawKST } from '../assets/modules/utils/utils.js';
 import { getDataBaseline } from './update_docs_data_baseline.mjs';
 
 const execFileAsync = promisify(execFile);
 
-const OFFICIAL_LOTTO_URL = 'https://www.dhlottery.co.kr/lt645/selectPstLt645Info.do?srchLtEpsd=';
-const OFFICIAL_PENSION_URL = 'https://www.dhlottery.co.kr/pt720/selectPstPt720WnList.do';
-const OFFICIAL_WEB_PROBE_URL = 'https://www.dhlottery.co.kr/';
+const OFFICIAL_LOTTO_URL = LOTTO_OFFICIAL_DRAW_API_URL;
+const OFFICIAL_PENSION_URL = PENSION720_OFFICIAL_LIST_URL;
+const OFFICIAL_WEB_PROBE_URL = DHLOTTERY_WEB_ROOT;
 const CORSPROXY_TEST_URL = 'https://corsproxy.io/?url=';
 
 const LOTTO_PATH = resolve('data/winning_stats.json');

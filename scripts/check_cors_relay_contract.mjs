@@ -1,12 +1,13 @@
 import { appendFile, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { LOTTO_OFFICIAL_DRAW_API_URL } from '../assets/modules/core/data/endpoints.js';
 import { buildBuiltinCorsFetchUrls } from '../assets/modules/core/data/sync/builtinProviders.js';
 import { extractSingleDrawFromPayload, parseSyncPayload } from '../assets/modules/core/data/sync/lottoPayloadCore.js';
 import { classifyCorsRelayFailure, inspectCorsproxyCandidate } from './lib/corsRelayContract.mjs';
 
 const DATA_PATH = resolve('data/winning_stats.json');
 const PROVIDER_SOURCE_PATH = resolve('assets/modules/core/data/sync/builtinProviders.js');
-const OFFICIAL_DRAW_API_URL = 'https://www.dhlottery.co.kr/lt645/selectPstLt645Info.do?srchLtEpsd=';
+const OFFICIAL_DRAW_API_URL = LOTTO_OFFICIAL_DRAW_API_URL;
 const LIVE_RETRIES = 2;
 const LIVE_RETRY_DELAY_MS = 750;
 const LIVE_TIMEOUT_MS = 12000;

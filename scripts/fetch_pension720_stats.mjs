@@ -2,9 +2,10 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { PENSION720_OFFICIAL_LIST_URL } from '../assets/modules/core/data/endpoints.js';
 import { estimateLatestPension720DrawKST } from '../assets/modules/utils/utils.js';
 
-const SOURCE_URL = 'https://www.dhlottery.co.kr/pt720/selectPstPt720WnList.do';
+const SOURCE_URL = PENSION720_OFFICIAL_LIST_URL;
 const DEFAULT_OUTPUT_PATH = resolve('data/pension720_stats.json');
 const __filename = fileURLToPath(import.meta.url);
 const OFFICIAL_FETCH_RETRIES = 2;

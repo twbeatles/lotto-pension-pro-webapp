@@ -112,6 +112,7 @@ export const dataPension720StatsMethods = {
         const preserveExisting = options.preserveExistingOnFailure !== false;
         const previous = Array.isArray(this.state.pension720Stats) ? this.state.pension720Stats : [];
         let bestItems = [];
+        let staticItems = [];
         let source = 'none';
         let errorMessage = '';
         let remoteAttempted = false;
@@ -121,6 +122,7 @@ export const dataPension720StatsMethods = {
             const res = await this.fetchWithTimeout('data/pension720_stats.json', { cache: 'default' }, 5000);
             if (!res.ok) throw new Error(`static HTTP ${res.status}`);
             bestItems = this.normalizePension720Stats(await res.json());
+            staticItems = bestItems;
             if (bestItems.length) source = 'static';
         } catch (error) {
             errorMessage = String(error?.message || '');
@@ -161,6 +163,10 @@ export const dataPension720StatsMethods = {
             errorMessage = errorMessage || '새로고침 실패로 이전 데이터를 유지합니다.';
         }
 
+        const latestDrawNo = Number(bestItems[0]?.draw_no || 0);
+        const staticLatestDrawNo = Number(staticItems[0]?.draw_no || 0);
+        const relayOnlyLatest = source === 'third_party' && latestDrawNo > 0 && latestDrawNo > staticLatestDrawNo;
+
         const message = (() => {
             if (!bestItems.length) {
                 return errorMessage || '연금복권 당첨 번호를 불러오지 못했어요.';
@@ -172,9 +178,10 @@ export const dataPension720StatsMethods = {
                     : '직접 입력한 연결 주소로 최신 당첨 번호를 받아왔어요.';
             }
             if (source === 'third_party') {
-                return remoteProviderLabel
+                const base = remoteProviderLabel
                     ? `최신 당첨 번호를 받아왔어요 (${remoteProviderLabel} 경유).`
                     : '최신 당첨 번호를 받아왔어요 (공개 CORS 중계 경유).';
+                return relayOnlyLatest ? `${base} 공식 확인 전까지 참고로만 봐 주세요.` : base;
             }
             if (source === 'official_cache') return '이전에 받아 둔 최신 당첨 번호를 보여 주고 있어요.';
             if (remoteAttempted && source === 'static') {
@@ -201,6 +208,13 @@ export const dataPension720StatsMethods = {
         } else if (remoteAttempted && errorMessage) {
             this.markPension720SyncFailure(errorMessage);
         }
+
+        this.setSyncMeta({
+            pension720: this.mergePension720SyncMeta({
+                ...(this.state.syncMeta?.pension720 || this.getDefaultPension720SyncMeta()),
+                unverifiedLatest: relayOnlyLatest
+            })
+        });
 
         return bestItems.length > 0;
     }

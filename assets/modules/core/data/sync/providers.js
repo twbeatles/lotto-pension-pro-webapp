@@ -1,6 +1,7 @@
+import { LOTTO_OFFICIAL_DRAW_API_URL } from '../endpoints.js';
 import { buildBuiltinCorsFetchUrls } from './builtinProviders.js';
 
-const OFFICIAL_DRAW_API_URL = 'https://www.dhlottery.co.kr/lt645/selectPstLt645Info.do?srchLtEpsd=';
+const OFFICIAL_DRAW_API_URL = LOTTO_OFFICIAL_DRAW_API_URL;
 
 export const dataSyncProviderMethods = {
     buildCustomSingleFetchUrls(drawNo, proxyConfig = this.resolveProxyConfig()) {

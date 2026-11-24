@@ -109,6 +109,7 @@ export const dataSyncOrchestratorFetchWinningStatsMethods = {
             const mergedItems = mergeWinningStatRows(normalizedStatic, localUpdates);
             this.state.winningStats = mergedItems;
             this.buildAnalyticsCache();
+            this.verifyDrawsAgainstItems(normalizedStatic);
 
             const dataHealth = this.getWinningStatsDataHealth({
                 staticItems: normalizedStatic,

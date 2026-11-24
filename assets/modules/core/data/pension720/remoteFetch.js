@@ -1,6 +1,5 @@
+import { PENSION720_OFFICIAL_LIST_URL } from '../endpoints.js';
 import { buildBuiltinCorsFetchUrls } from '../sync/builtinProviders.js';
-
-const PENSION720_OFFICIAL_LIST_URL = 'https://www.dhlottery.co.kr/pt720/selectPstPt720WnList.do';
 const PENSION720_PROXY_LIST_PATH = '/proxy/pension720/list';
 
 function extractOfficialList(payload) {

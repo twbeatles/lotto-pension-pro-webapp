@@ -11,6 +11,7 @@ export const recordTicketSettleMethods = {
         const targetDrawNo = Math.max(1, Math.floor(Number(ticket.targetDrawNo || 0)));
         const latestDrawNo = Math.max(0, Math.floor(Number(this.state.winningStats?.[0]?.draw_no || 0)));
         if (!targetDrawNo || !latestDrawNo || targetDrawNo > latestDrawNo) return false;
+        if (this.isDrawUnverified?.(targetDrawNo)) return false;
 
         const resolvedDraw = draw || this.getWinningDrawByNo(targetDrawNo);
         if (!resolvedDraw || !Array.isArray(resolvedDraw.numbers)) return false;

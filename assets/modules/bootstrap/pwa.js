@@ -23,6 +23,25 @@ function hasPendingAppPersistence() {
     }
 }
 
+const UPDATE_DEFER_POLL_MS = 5000;
+const UPDATE_DEFER_MAX_ATTEMPTS = 36;
+
+function hasPendingAppWork() {
+    try {
+        const app = typeof window !== 'undefined' ? window.app : null;
+        if (!app) return false;
+        if (app.data?.syncInFlightPromise) return true;
+        const shared = app.strategyWorker || null;
+        if (shared?.pending?.size) return true;
+        const extraClients = [app.generator?.workerClient, app.ai?.workerClient, app.pension720?.workerClient];
+        if (extraClients.some((client) => client && client !== shared && client.pending?.size)) return true;
+        if (app.backtest?.isRunning) return true;
+        return false;
+    } catch (_e) {
+        return false;
+    }
+}
+
 export function registerPwaLifecycle() {
     const pwaState = {
         updateReady: false,
@@ -32,6 +51,60 @@ export function registerPwaLifecycle() {
     let waitingWorker = null;
     let reloadOnControllerChange = false;
     let updateToast = null;
+    let deferredReloadTimer = 0;
+    let deferredReloadAttempts = 0;
+    let deferredReloadNotice = null;
+
+    const clearDeferredReload = () => {
+        if (deferredReloadTimer) {
+            window.clearTimeout(deferredReloadTimer);
+            deferredReloadTimer = 0;
+        }
+    };
+
+    const hideDeferredReloadNotice = () => {
+        deferredReloadNotice?.remove();
+        deferredReloadNotice = null;
+    };
+
+    const showDeferredReloadNotice = (message) => {
+        if (!deferredReloadNotice) {
+            deferredReloadNotice = document.createElement('div');
+            deferredReloadNotice.className = 'update-toast deferred-reload-notice';
+            deferredReloadNotice.setAttribute('role', 'status');
+            const text = document.createElement('span');
+            text.className = 'deferred-reload-text';
+            deferredReloadNotice.appendChild(text);
+            document.body.appendChild(deferredReloadNotice);
+        }
+        const text = deferredReloadNotice.querySelector('.deferred-reload-text');
+        if (text) text.textContent = message;
+    };
+
+    const reloadForUpdate = () => {
+        clearDeferredReload();
+        hideDeferredReloadNotice();
+        if (hasPendingAppPersistence()) {
+            flushAppPersistenceBestEffort();
+        }
+        window.location.reload();
+    };
+
+    const scheduleDeferredReload = () => {
+        clearDeferredReload();
+        deferredReloadAttempts = 0;
+        showDeferredReloadNotice('다른 창에서 앱이 업데이트됐습니다. 진행 중인 작업이 끝나면 화면을 새로고침합니다.');
+        const tick = () => {
+            deferredReloadTimer = 0;
+            deferredReloadAttempts += 1;
+            if (!hasPendingAppWork() || deferredReloadAttempts >= UPDATE_DEFER_MAX_ATTEMPTS) {
+                reloadForUpdate();
+                return;
+            }
+            deferredReloadTimer = window.setTimeout(tick, UPDATE_DEFER_POLL_MS);
+        };
+        deferredReloadTimer = window.setTimeout(tick, UPDATE_DEFER_POLL_MS);
+    };
 
     const getState = () => ({ ...pwaState });
     const dispatchState = () => {
@@ -93,10 +166,11 @@ export function registerPwaLifecycle() {
             updateChannel = new BroadcastChannel(SW_UPDATE_CHANNEL);
             updateChannel.addEventListener('message', (e) => {
                 if (e.data?.type === 'SW_ACTIVATED' && e.data?.senderId !== channelClientId) {
-                    if (hasPendingAppPersistence()) {
-                        flushAppPersistenceBestEffort();
+                    if (hasPendingAppWork()) {
+                        scheduleDeferredReload();
+                        return;
                     }
-                    window.location.reload();
+                    reloadForUpdate();
                 }
             });
         }

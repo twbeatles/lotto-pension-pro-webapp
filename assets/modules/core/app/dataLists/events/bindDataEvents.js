@@ -171,6 +171,10 @@ export const appDataListBindDataEventMethods = {
             this.data.fetchLatestFromAPI({ silent: false, trigger: 'manual' });
         });
 
+        $('#restoreConflictSnapshotBtn')?.addEventListener('click', () => {
+            this.restoreCrossTabConflictSnapshot?.();
+        });
+
         $('#cancelSyncBtn')?.addEventListener('click', () => {
             const cancelled = this.data.cancelActiveSync?.();
             if (!cancelled) {

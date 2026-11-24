@@ -1,3 +1,5 @@
+import { DHLOTTERY_QR_HOSTS } from '../../core/data/endpoints.js';
+
 export const qrScannerParserMethods = {
     parseLottoQr(url) {
         // Official paper tickets encode:
@@ -6,7 +8,7 @@ export const qrScannerParserMethods = {
         // Type letters: q=수동, m=자동, n=반자동, s=마지막 게임(+일련번호).
 
         if (!url || typeof url !== 'string') throw new Error('잘못된 주소입니다.');
-        const allowedHosts = new Set(['m.dhlottery.co.kr', 'www.dhlottery.co.kr', 'dhlottery.co.kr']);
+        const allowedHosts = new Set(DHLOTTERY_QR_HOSTS);
         let host;
         try {
             host = new URL(url).hostname.toLowerCase();

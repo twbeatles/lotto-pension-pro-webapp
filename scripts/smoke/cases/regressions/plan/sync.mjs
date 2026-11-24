@@ -141,6 +141,11 @@ const syncPlan = [
         name: 'runSyncThirdPartyProviderNoticeRegression',
         label: 'sync third-party provider notice regression',
         awaited: true
+    },
+    {
+        name: 'runSyncRelayDriftHoldRegression',
+        label: 'sync relay drift hold regression',
+        awaited: true
     }
 ];
 

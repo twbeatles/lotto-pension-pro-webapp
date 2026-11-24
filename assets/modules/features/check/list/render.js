@@ -58,7 +58,7 @@ export const checkListRenderMethods = {
                     this.source === 'tickets'
                         ? `
                     <span class="check-target-card-badges">
-                        <span class="badge status-badge ${ticketStatusLabel === UI_STRINGS.check.ticketStatus.pending ? 'is-warn' : ticketStatusLabel === UI_STRINGS.check.ticketStatus.lose ? 'is-bad' : 'is-good'}">${escapedTicketStatusLabel}</span>
+                        <span class="badge status-badge ${ticketStatusLabel === UI_STRINGS.check.ticketStatus.pending || ticketStatusLabel === UI_STRINGS.check.ticketStatus.unverified ? 'is-warn' : ticketStatusLabel === UI_STRINGS.check.ticketStatus.lose ? 'is-bad' : 'is-good'}">${escapedTicketStatusLabel}</span>
                         ${quantityText > 1 ? `<span class="badge status-badge ticket-quantity-badge">${quantityText}장</span>` : ''}
                     </span>
                 `

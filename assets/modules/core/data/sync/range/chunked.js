@@ -32,25 +32,40 @@ export const dataSyncRangeChunkedMethods = {
 
     async fetchMissingDraws(drawNos, proxyConfig, log, signal = null) {
         const sorted = [...new Set((drawNos || []).map(Number).filter(Number.isFinite))].sort((a, b) => a - b);
-        if (!sorted.length) return [];
+        if (!sorted.length) return { items: [], unverifiedDrawNos: [] };
 
         const results = await this.runWithConcurrency(sorted, this.FALLBACK_FETCH_CONCURRENCY, async (drawNo) => {
             if (signal?.aborted) throw this.createAbortError('Sync aborted');
             log(`- ${drawNo}회차 데이터 요청 중... (fallback)`);
-            let item = await this.fetchOneDraw(drawNo, proxyConfig, log, signal);
-            if (!item) {
+            let fetched = await this.fetchOneDrawWithSource(drawNo, proxyConfig, log, signal);
+            if (!fetched.item) {
                 if (signal?.aborted) throw this.createAbortError('Sync aborted');
                 await new Promise((resolve) => setTimeout(resolve, 180));
-                item = await this.fetchOneDraw(drawNo, proxyConfig, log, signal);
+                fetched = await this.fetchOneDrawWithSource(drawNo, proxyConfig, log, signal);
             }
-            if (item) {
-                log(`완료: ${drawNo}회차 (${item.date})`);
-                return item;
+            if (fetched.item) {
+                log(`완료: ${drawNo}회차 (${fetched.item.date})`);
+                return fetched;
             }
             log(`실패: ${drawNo}회차 데이터 확인 실패 (응답 없음 또는 아직 추첨 전)`);
             return null;
         });
 
-        return results.filter(Boolean);
+        const items = [];
+        const unverifiedDrawNos = [];
+        const verifiedDrawNos = [];
+        results
+            .filter(Boolean)
+            .filter((result) => result.item)
+            .forEach((result) => {
+                items.push(result.item);
+                if (this.isTrustedFetchSource(result.source)) {
+                    verifiedDrawNos.push(Number(result.item.draw_no));
+                } else {
+                    unverifiedDrawNos.push(Number(result.item.draw_no));
+                }
+            });
+
+        return { items, unverifiedDrawNos, verifiedDrawNos };
     }
 };

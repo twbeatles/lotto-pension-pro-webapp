@@ -1,4 +1,4 @@
-import { countStoredItems, safeClone } from '../importHelpers.js';
+import { countStoredItems, detachDanglingCampaignRefs, safeClone } from '../importHelpers.js';
 import { capImportHistory } from './historyCap.js';
 
 export function buildMergeImportPreview(ctx, incoming, importOptions) {
@@ -40,13 +40,26 @@ export function buildMergeImportPreview(ctx, incoming, importOptions) {
     );
     const nextFavorites = ctx.mergeByNumbers(safeClone(current.favorites || []), safeClone(incoming.favorites));
     const nextHistory = ctx.mergeHistoryEntries(safeClone(current.history || []), safeClone(incoming.history));
-    const nextTickets = ctx.mergeTickets(safeClone(current.ticketBook || []), safeClone(incoming.tickets));
+    const mergedTickets = ctx.mergeTickets(safeClone(current.ticketBook || []), safeClone(incoming.tickets));
     const rawCampaigns = ctx.mergeCampaigns(safeClone(current.campaigns || []), safeClone(incoming.campaigns));
-    const campaignCleanup = ctx.pruneCampaignsWithoutTickets(rawCampaigns, nextTickets, incomingCampaignIds);
-    const nextPension720Tickets = ctx.mergePension720Tickets(
+    const campaignCleanup = ctx.pruneCampaignsWithoutTickets(rawCampaigns, mergedTickets, incomingCampaignIds);
+    const mergedPension720Tickets = ctx.mergePension720Tickets(
         safeClone(current.pension720Tickets || []),
         safeClone(incoming.pension720Tickets)
     );
+    const validCampaignIds = [
+        ...(current.campaigns || []).map((item) => item?.id),
+        ...incoming.campaigns.map((item) => item?.id)
+    ];
+    const validPension720CampaignIds = [
+        ...(current.pension720Campaigns || []).map((item) => item?.id),
+        ...incoming.pension720Campaigns.map((item) => item?.id)
+    ];
+    const detachedTickets = detachDanglingCampaignRefs(mergedTickets, validCampaignIds);
+    const detachedPension720Tickets = detachDanglingCampaignRefs(mergedPension720Tickets, validPension720CampaignIds);
+    const nextTickets = detachedTickets.tickets;
+    const nextPension720Tickets = detachedPension720Tickets.tickets;
+    const orphanRefs = detachedTickets.detached + detachedPension720Tickets.detached;
     const rawPension720Campaigns = ctx.mergePension720Campaigns(
         safeClone(current.pension720Campaigns || []),
         safeClone(incoming.pension720Campaigns)
@@ -97,6 +110,7 @@ export function buildMergeImportPreview(ctx, incoming, importOptions) {
             duplicate,
             skipped,
             cleaned,
+            orphanRefs,
             futureDropped: incoming.futureDropped,
             appliedSettings,
             projectedTicketTotal: ctx.data.getTotalTicketCount(nextTickets),

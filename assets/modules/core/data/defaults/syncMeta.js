@@ -7,7 +7,8 @@ export const dataDefaultsSyncMetaMethods = {
             lastSuccessAt: '',
             lastSuccessDrawNo: 0,
             lastFailureAt: '',
-            lastFailureMessage: ''
+            lastFailureMessage: '',
+            unverifiedLatest: false
         };
     },
 
@@ -23,7 +24,9 @@ export const dataDefaultsSyncMetaMethods = {
             lastFailureMessage:
                 typeof input.lastFailureMessage === 'string'
                     ? input.lastFailureMessage.slice(0, 240)
-                    : defaults.lastFailureMessage
+                    : defaults.lastFailureMessage,
+            unverifiedLatest:
+                typeof input.unverifiedLatest === 'boolean' ? input.unverifiedLatest : defaults.unverifiedLatest
         };
     },
 
@@ -37,6 +40,7 @@ export const dataDefaultsSyncMetaMethods = {
             lastFailureMessage: '',
             lastWarningAt: '',
             lastWarningMessage: '',
+            unverifiedDrawNos: [],
             pension720: this.getDefaultPension720SyncMeta()
         };
     },
@@ -63,6 +67,17 @@ export const dataDefaultsSyncMetaMethods = {
                 typeof input.lastWarningMessage === 'string'
                     ? input.lastWarningMessage.slice(0, 240)
                     : defaults.lastWarningMessage,
+            unverifiedDrawNos: Array.isArray(input.unverifiedDrawNos)
+                ? [
+                      ...new Set(
+                          input.unverifiedDrawNos
+                              .map((value) => Math.floor(Number(value || 0)))
+                              .filter((value) => Number.isInteger(value) && value > 0)
+                      )
+                  ]
+                      .sort((a, b) => a - b)
+                      .slice(-200)
+                : defaults.unverifiedDrawNos,
             pension720: this.mergePension720SyncMeta(input.pension720)
         };
     },

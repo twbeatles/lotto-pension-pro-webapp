@@ -59,6 +59,7 @@ export const dataAnalyticsTicketSettlementMethods = {
 
         let rechecked = 0;
         let resetToPending = 0;
+        let heldUnverified = 0;
         let wins = 0;
         let losses = 0;
         let newlySettled = 0;
@@ -88,6 +89,11 @@ export const dataAnalyticsTicketSettlementMethods = {
                     resetToPending += quantity;
                     changed++;
                 }
+                continue;
+            }
+
+            if (this.isDrawUnverified?.(targetDrawNo)) {
+                heldUnverified += quantity;
                 continue;
             }
 
@@ -132,6 +138,7 @@ export const dataAnalyticsTicketSettlementMethods = {
         return {
             rechecked,
             resetToPending,
+            heldUnverified,
             wins,
             losses,
             latestDrawNo,

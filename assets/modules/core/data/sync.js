@@ -4,6 +4,7 @@ import { dataSyncPayloadMethods } from './sync/payload.js';
 import { dataSyncProviderMethods } from './sync/providers.js';
 import { dataSyncRangeMethods } from './sync/range.js';
 import { dataSyncOrchestratorMethods } from './sync/orchestrator.js';
+import { dataSyncVerificationMethods } from './sync/verification.js';
 
 export const dataSyncMethods = {
     ...dataSyncHealthMethods,
@@ -11,5 +12,6 @@ export const dataSyncMethods = {
     ...dataSyncPayloadMethods,
     ...dataSyncProviderMethods,
     ...dataSyncRangeMethods,
-    ...dataSyncOrchestratorMethods
+    ...dataSyncOrchestratorMethods,
+    ...dataSyncVerificationMethods
 };

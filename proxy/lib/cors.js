@@ -1,13 +1,12 @@
+import { ALLOWED_DHLOTTERY_PATH_PREFIXES } from '../../assets/modules/core/data/endpoints.js';
+
 const DEFAULT_CORS = {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type'
 };
 
-/** Official lottery path prefixes allowed for `?url=` passthrough. */
-export const ALLOWED_DHLOTTERY_PATH_PREFIXES = ['/lt645/', '/pt720/'];
-
-export { DEFAULT_CORS };
+export { ALLOWED_DHLOTTERY_PATH_PREFIXES, DEFAULT_CORS };
 
 /**
  * Resolve CORS headers from optional Worker env `CORS_ALLOWED_ORIGINS`

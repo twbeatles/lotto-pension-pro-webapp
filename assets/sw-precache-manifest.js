@@ -75,6 +75,7 @@ self.__SW_PRECACHE_MANIFEST = Object.freeze({
         "./assets/modules/core/data/defaults/strategyPrefs.js",
         "./assets/modules/core/data/defaults/strategyPresets.js",
         "./assets/modules/core/data/defaults/syncMeta.js",
+        "./assets/modules/core/data/endpoints.js",
         "./assets/modules/core/data/pension720.js",
         "./assets/modules/core/data/pension720/campaigns.js",
         "./assets/modules/core/data/pension720/check.js",
@@ -131,6 +132,7 @@ self.__SW_PRECACHE_MANIFEST = Object.freeze({
         "./assets/modules/core/data/sync/range/concurrency.js",
         "./assets/modules/core/data/sync/range/fetchRange.js",
         "./assets/modules/core/data/sync/range/fetchSingle.js",
+        "./assets/modules/core/data/sync/verification.js",
         "./assets/modules/core/lottoApp/constructor.js",
         "./assets/modules/core/lottoApp/init.js",
         "./assets/modules/core/lottoApp/session.js",
@@ -335,5 +337,5 @@ self.__SW_PRECACHE_MANIFEST = Object.freeze({
         "./data/pension720_stats.json",
         "./data/winning_stats.json"
     ],
-    "version": "sha256-abdaa450823cff0d"
+    "version": "sha256-d1eb9b6be722df87"
 });

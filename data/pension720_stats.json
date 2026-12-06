@@ -1,5 +1,23 @@
 [
   {
+    "draw_no": 344,
+    "date": "2026-12-03",
+    "group": 2,
+    "digits": [9, 8, 0, 3, 1, 7],
+    "number": "980317",
+    "bonus_digits": [0, 2, 3, 9, 8, 6],
+    "bonus_number": "023986"
+  },
+  {
+    "draw_no": 343,
+    "date": "2026-11-26",
+    "group": 1,
+    "digits": [5, 7, 4, 1, 6, 9],
+    "number": "574169",
+    "bonus_digits": [1, 5, 2, 4, 4, 8],
+    "bonus_number": "152448"
+  },
+  {
     "draw_no": 342,
     "date": "2026-11-19",
     "group": 4,
